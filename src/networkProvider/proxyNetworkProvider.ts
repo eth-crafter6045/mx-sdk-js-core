@@ -9,6 +9,7 @@ import { Logger } from "../logger";
 import { NetworkConfig } from "../networkConfig";
 import { NetworkStake } from "../networkStake";
 import { NetworkStatus } from "../networkStatus";
+import { NFTToken } from "../nftToken";
 import { Query, QueryResponse } from "../smartcontracts";
 import { Stats } from "../stats";
 import { Token } from "../token";
@@ -16,7 +17,7 @@ import { Transaction, TransactionHash, TransactionStatus } from "../transaction"
 import { TransactionOnNetwork } from "../transactionOnNetwork";
 
 
-export class NetworkProxyProvider implements INetworkProvider {
+export class ProxyNetworkProvider implements INetworkProvider {
     private url: string;
     private config: AxiosRequestConfig;
 
@@ -42,6 +43,18 @@ export class NetworkProxyProvider implements INetworkProvider {
         return networkStatus;
     }
 
+    async getNetworkStake(): Promise<NetworkStake> {
+        // TODO: Implement wrt.:
+        // https://github.com/ElrondNetwork/api.elrond.com/blob/main/src/endpoints/stake/stake.service.ts
+        throw new Error("Method not implemented.");
+    }
+
+    async getNetworkStats(): Promise<Stats> {
+        // TODO: Implement wrt. (full implementation may not be possible):
+        // https://github.com/ElrondNetwork/api.elrond.com/blob/main/src/endpoints/network/network.service.ts
+        throw new Error("Method not implemented.");
+    }
+
     async getAccount(address: Address): Promise<AccountOnNetwork> {
         let response = await this.doGetGeneric(`address/${address.bech32()}`);
         let account = AccountOnNetwork.fromHttpResponse(response.account);
@@ -61,8 +74,8 @@ export class NetworkProxyProvider implements INetworkProvider {
         return tokenData;
     }
 
-    async getAddressNft(address: Address, tokenIdentifier: string, nonce: BigNumber.Value): Promise<any> {
-        let response = await this.doGetGeneric(`address/${address.bech32()}/nft/${tokenIdentifier}/nonce/${nonce}`);
+    async getAddressNft(address: Address, collection: string, nonce: BigNumber.Value): Promise<any> {
+        let response = await this.doGetGeneric(`address/${address.bech32()}/nft/${collection}/nonce/${nonce}`);
         let tokenData = response.tokenData;
         return tokenData;
     }
@@ -86,12 +99,12 @@ export class NetworkProxyProvider implements INetworkProvider {
 
     async sendTransaction(tx: Transaction): Promise<TransactionHash> {
         let response = await this.doPostGeneric("transaction/send", tx.toSendable());
-        let hash = new TransactionHash(response.txHash)
+        let hash = new TransactionHash(response.txHash);
         return hash;
     }
 
     async simulateTransaction(tx: Transaction): Promise<any> {
-        let response = await this.doPostGeneric("transaction/simulate", tx.toSendable(), (response) => response);
+        let response = await this.doPostGeneric("transaction/simulate", tx.toSendable());
         return response;
     }
 
@@ -99,32 +112,25 @@ export class NetworkProxyProvider implements INetworkProvider {
         try {
             let data = query.toHttpRequest();
             let response = await this.doPostGeneric("vm-values/query", data);
-            let queryResponse = QueryResponse.fromHttpResponse(response.data || response.vmOutput)
+            let queryResponse = QueryResponse.fromHttpResponse(response.data)
             return queryResponse;
         } catch (err: any) {
             throw ErrContractQuery.increaseSpecificity(err);
         }
     }
 
-    getNetworkStake(): Promise<NetworkStake> {
-        // TODO: Implement wrt.:
-        // https://github.com/ElrondNetwork/api.elrond.com/blob/main/src/endpoints/stake/stake.service.ts
-        throw new Error("Method not implemented.");
-    }
-
-    getNetworkStats(): Promise<Stats> {
-        // TODO: Implement wrt. (full implementation may not be possible):
-        // https://github.com/ElrondNetwork/api.elrond.com/blob/main/src/endpoints/network/network.service.ts
-        throw new Error("Method not implemented.");
-    }
-
-    getToken(_tokenIdentifier: string): Promise<Token> {
+    async getToken(_tokenIdentifier: string): Promise<Token> {
         // TODO: Implement wrt.:
         // https://github.com/ElrondNetwork/api.elrond.com/blob/main/src/endpoints/esdt/esdt.service.ts#L221
         throw new Error("Method not implemented.");
     }
 
-    getDefinitionOfTokenCollection(): Promise<any> {
+    async getNFTToken(_tokenIdentifier: string): Promise<NFTToken> {
+        // TODO: Implement wrt.:
+        throw new Error("Method not implemented.");
+    }
+
+    async getDefinitionOfTokenCollection(_collection: string): Promise<any> {
         // TODO: Implement wrt.:
         // https://github.com/ElrondNetwork/api.elrond.com/blob/main/src/endpoints/collections/collection.service.ts
         // https://docs.elrond.com/developers/esdt-tokens/#get-esdt-token-properties
