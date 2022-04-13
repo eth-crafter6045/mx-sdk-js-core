@@ -32,16 +32,5 @@
         "src/testutils",
         "src/examples",
         "src/_docs"
-    ],
-    "typedocOptions": {
-        "entryPoints": [
-            "./src/_docs/basic.ts",
-            "./src/_docs/smartcontracts.ts",
-            "./src/_docs/errors.ts",
-            "./src/_docs/typesystem.ts",
-            "./src/_docs/codec.ts"
-        ],
-        "excludePrivate": true,
-        "includeVersion": true
-    }
+    ]
 }
