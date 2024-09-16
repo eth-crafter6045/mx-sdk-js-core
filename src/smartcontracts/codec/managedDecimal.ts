@@ -1,5 +1,5 @@
 import BigNumber from "bignumber.js";
-import { BigUIntValue, ManagedDecimalType, ManagedDecimalValue, U32Value } from "../typesystem";
+import { BigUIntType, BigUIntValue, ManagedDecimalType, ManagedDecimalValue, U32Value } from "../typesystem";
 import { BinaryCodec } from "./binary";
 import { bufferToBigInt } from "./utils";
 import { SizeOfU32 } from "./constants";
@@ -27,25 +27,25 @@ export class ManagedDecimalCodec {
         if (type.isVariable()) {
             const bigUintSize = buffer.length - SizeOfU32;
 
-            const value = new BigNumber(buffer.slice(0, bigUintSize).toString("hex"), 16);
+            const [value] = this.binaryCodec.decodeNested(buffer.slice(0, bigUintSize), new BigUIntType());
             const scale = buffer.readUInt32BE(bigUintSize);
-
-            return new ManagedDecimalValue(value, scale);
+            return new ManagedDecimalValue(value.valueOf().shiftedBy(-scale), scale);
         }
 
         const value = bufferToBigInt(buffer);
         const metadata = type.getMetadata();
-        const scale = typeof metadata === "number" ? metadata : 0;
-        return new ManagedDecimalValue(value, scale);
+        const scale = metadata !== "usize" ? parseInt(metadata.toString()) : 0;
+        return new ManagedDecimalValue(value.shiftedBy(-scale), scale);
     }
 
     encodeNested(value: ManagedDecimalValue): Buffer {
         let buffers: Buffer[] = [];
+        const rawValue = new BigUIntValue(value.valueOf().shiftedBy(value.getScale()));
         if (value.isVariable()) {
-            buffers.push(Buffer.from(this.binaryCodec.encodeNested(new BigUIntValue(value.valueOf()))));
+            buffers.push(Buffer.from(this.binaryCodec.encodeNested(rawValue)));
             buffers.push(Buffer.from(this.binaryCodec.encodeNested(new U32Value(value.getScale()))));
         } else {
-            buffers.push(Buffer.from(this.binaryCodec.encodeTopLevel(new BigUIntValue(value.valueOf()))));
+            buffers.push(this.binaryCodec.encodeTopLevel(rawValue));
         }
         return Buffer.concat(buffers);
     }
