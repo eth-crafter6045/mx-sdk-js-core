@@ -214,7 +214,6 @@ describe.only("ProxyNetworkProvider Tests", () => {
             receiver: Address.newFromBech32("erd1487vz5m4zpxjyqw4flwa3xhnkzg4yrr3mkzf5sf0zgt94hjprc8qazcccl"),
             gasLimit: 70000n,
             chainID: "D",
-            value: 5000000000000000000n,
             nonce: 105n,
             gasPrice: 1000000000n,
             version: 2,
@@ -225,57 +224,56 @@ describe.only("ProxyNetworkProvider Tests", () => {
             ),
         });
 
-        const expectedHash = "fc914860c1d137ed8baa602e561381f97c7bad80d150c5bf90760d3cfd3a4cea";
+        const expectedHash = "4dc7d4e18c0cf9ca7f17677ef0ac3d1363528e892996b518bee909bb17cf7929";
         assert.equal(await proxy.sendTransaction(transaction), expectedHash);
     });
 
     it("should send transactions", async () => {
-        const firstTransaction = new Transaction({
-            sender: Address.newFromBech32("erd1487vz5m4zpxjyqw4flwa3xhnkzg4yrr3mkzf5sf0zgt94hjprc8qazcccl"),
-            receiver: Address.newFromBech32("erd1487vz5m4zpxjyqw4flwa3xhnkzg4yrr3mkzf5sf0zgt94hjprc8qazcccl"),
-            gasLimit: 50000n,
-            chainID: "D",
-            value: 5000000000000000000n,
-            nonce: 103n,
-            gasPrice: 1000000000n,
-            version: 2,
-            signature: Buffer.from(
-                "498d5abb9f8eb69cc75f24320e8929dadbfa855ffac220d5e92175a83be68e0437801af3a1411e3d839738230097a1c38da5c8c4df3f345defc5d40300675900",
-                "hex",
-            ),
-        });
-        const invalidTransaction = new Transaction({
-            sender: Address.newFromBech32("erd1487vz5m4zpxjyqw4flwa3xhnkzg4yrr3mkzf5sf0zgt94hjprc8qazcccl"),
-            receiver: Address.newFromBech32("erd1487vz5m4zpxjyqw4flwa3xhnkzg4yrr3mkzf5sf0zgt94hjprc8qazcccl"),
-            gasLimit: 50000n,
-            chainID: "D",
-            nonce: 77n,
-        });
+        const txs = [
+            new Transaction({
+                nonce: 103n,
+                receiver: Address.newFromBech32("erd1487vz5m4zpxjyqw4flwa3xhnkzg4yrr3mkzf5sf0zgt94hjprc8qazcccl"),
+                sender: Address.newFromBech32("erd1487vz5m4zpxjyqw4flwa3xhnkzg4yrr3mkzf5sf0zgt94hjprc8qazcccl"),
+                gasPrice: 1000000000n,
+                gasLimit: 50000n,
+                chainID: "D",
+                version: 2,
+                signature: Buffer.from(
+                    "498d5abb9f8eb69cc75f24320e8929dadbfa855ffac220d5e92175a83be68e0437801af3a1411e3d839738230097a1c38da5c8c4df3f345defc5d40300675900",
+                    "hex",
+                ),
+            }),
+            new Transaction({
+                nonce: 77n,
+                chainID: "D",
+                receiver: Address.newFromBech32("erd1487vz5m4zpxjyqw4flwa3xhnkzg4yrr3mkzf5sf0zgt94hjprc8qazcccl"),
+                sender: Address.newFromBech32("erd1487vz5m4zpxjyqw4flwa3xhnkzg4yrr3mkzf5sf0zgt94hjprc8qazcccl"),
+                gasLimit: 50000n,
+                gasPrice: 1000000000n,
+            }),
+            new Transaction({
+                nonce: 104n,
+                receiver: Address.newFromBech32("erd1487vz5m4zpxjyqw4flwa3xhnkzg4yrr3mkzf5sf0zgt94hjprc8qazcccl"),
+                sender: Address.newFromBech32("erd1487vz5m4zpxjyqw4flwa3xhnkzg4yrr3mkzf5sf0zgt94hjprc8qazcccl"),
+                gasPrice: 1000000000n,
+                gasLimit: 50000n,
+                chainID: "D",
+                version: 2,
+                signature: Buffer.from(
+                    "341a2f3b738fbd20692e3bbd1cb36cb5f4ce9c0a9acc0cf4322269c0fcf34fd6bb59cd94062a9a4730e47f41b1ef3e29b69c6ab2a2a4dca9c9a7724681bc1708",
+                    "hex",
+                ),
+            }),
+        ];
 
-        const lastTransaction = new Transaction({
-            sender: Address.newFromBech32("erd1487vz5m4zpxjyqw4flwa3xhnkzg4yrr3mkzf5sf0zgt94hjprc8qazcccl"),
-            receiver: Address.newFromBech32("erd1487vz5m4zpxjyqw4flwa3xhnkzg4yrr3mkzf5sf0zgt94hjprc8qazcccl"),
-            gasLimit: 50000n,
-            chainID: "D",
-            value: 5000000000000000000n,
-            nonce: 104n,
-            gasPrice: 1000000000n,
-            version: 2,
-            signature: Buffer.from(
-                "341a2f3b738fbd20692e3bbd1cb36cb5f4ce9c0a9acc0cf4322269c0fcf34fd6bb59cd94062a9a4730e47f41b1ef3e29b69c6ab2a2a4dca9c9a7724681bc1708",
-                "hex",
-            ),
-        });
-
-        const transactions = [firstTransaction, invalidTransaction, lastTransaction];
         const expectedHashes = [
             "61b4f2561fc57bfb8b8971ed23cd64259b664bc0404ea7a0449def8ceef24b08",
-            "",
+            null,
             "30274b60b5635f981fa89ccfe726a34ca7121caa5d34123021c77a5c64cc9163",
         ];
-        const hashes = await proxy.sendTransactions(transactions);
+        const hashes = await proxy.sendTransactions(txs);
         assert.equal(hashes.length, 3);
-        assert.equal(hashes, expectedHashes);
+        assert.deepEqual(hashes, expectedHashes);
     });
 
     it("should simulate transaction", async () => {
@@ -291,7 +289,7 @@ describe.only("ProxyNetworkProvider Tests", () => {
         const nonce = (await proxy.getAccount(bob.address)).nonce;
         transaction.nonce = nonce;
         let txOnNetwork = await proxy.simulateTransaction(transaction);
-        assert.equal(txOnNetwork.status, new TransactionStatus("success"));
+        assert.deepEqual(txOnNetwork.status, new TransactionStatus("success"));
 
         transaction.signature = await bob.signer.sign(transactionComputer.computeBytesForSigning(transaction));
         txOnNetwork = await proxy.simulateTransaction(transaction);
@@ -315,19 +313,19 @@ describe.only("ProxyNetworkProvider Tests", () => {
             "erd1qqqqqqqqqqqqqpgq076flgeualrdu5jyyj60snvrh7zu4qrg05vqez5jen",
         );
         assert.equal(txOnNetwork.smartContractResults[0].receiver.toBech32(), bob.address.toBech32());
-        assert.equal(txOnNetwork.smartContractResults[0].data, Buffer.from("@6f6b", "base64"));
+        assert.equal(txOnNetwork.smartContractResults[0].data, "@6f6b");
 
         transaction.signature = await bob.signer.sign(transactionComputer.computeBytesForSigning(transaction));
         txOnNetwork = await proxy.simulateTransaction(transaction);
 
-        assert.equal(txOnNetwork.status, new TransactionStatus("success"));
+        assert.deepEqual(txOnNetwork.status, new TransactionStatus("success"));
         assert.equal(txOnNetwork.smartContractResults.length, 1);
         assert.equal(
             txOnNetwork.smartContractResults[0].sender.toBech32(),
             "erd1qqqqqqqqqqqqqpgq076flgeualrdu5jyyj60snvrh7zu4qrg05vqez5jen",
         );
         assert.equal(txOnNetwork.smartContractResults[0].receiver.toBech32(), bob.address.toBech32());
-        assert.equal(txOnNetwork.smartContractResults[0].data, Buffer.from("@6f6b", "base64"));
+        assert.equal(txOnNetwork.smartContractResults[0].data, "@6f6b", "base64");
     });
 
     it("should estimate transaction cost", async () => {
